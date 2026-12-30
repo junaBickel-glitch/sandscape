@@ -21,8 +21,8 @@
   // Every loop starts and ends with a quarter second of itself, so that it can
   // repeat inside the file: compressed files have small gaps at their ends.
   const LEAD = 0.25;
-  const SAND = new Set(['sand', 'grit', 'slide', 'glass', 'swirl', 'swell']);
-  const LENGTH = { water: 38, rain: 34, forest: 46, sea: 56, wind: 44, ambient: 60, sand: 24, grit: 24, slide: 21, glass: 19, swirl: 17, swell: 64 };
+  const SAND = new Set(['sand', 'grit', 'dust', 'flakes', 'gems', 'slide', 'glass', 'swirl', 'swell']);
+  const LENGTH = { water: 38, rain: 34, forest: 46, sea: 56, wind: 44, ambient: 60, sand: 24, grit: 24, dust: 27, flakes: 23, gems: 29, slide: 21, glass: 19, swirl: 17, swell: 64 };
   const Context = window.AudioContext ?? window.webkitAudioContext;
   const wanted = new Map(), files = new Map(), voices = new Map(), rates = new Map(), pans = new Map();
   let audio = null, master = null, tried = 0, failure = '', silence = null;

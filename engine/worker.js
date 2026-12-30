@@ -60,6 +60,7 @@ const handlers = {
   },
   touch(m) { C._sc_touch(engines.get(m.engine), m.x, m.y, m.radius); },
   wind(m) { C._sc_set_wind(engines.get(m.engine), m.wind); },
+  pace(m) { C._sc_set_pace(engines.get(m.engine), m.pace); },
   step(m) {
     const e = engines.get(m.engine);
     C._sc_step(e, m.ticks, m.gx, m.gy, m.omega, m.shake);

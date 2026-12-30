@@ -21,9 +21,10 @@
   // Every loop starts and ends with a quarter second of itself, so that it can
   // repeat inside the file: compressed files have small gaps at their ends.
   const LEAD = 0.25;
-  const LENGTH = { music: 160, water: 38, rain: 34, forest: 46, sea: 56, wind: 44, ambient: 60, sand: 24, grit: 24, swell: 64 };
+  const SAND = new Set(['sand', 'grit', 'slide', 'glass', 'swirl', 'swell']);
+  const LENGTH = { water: 38, rain: 34, forest: 46, sea: 56, wind: 44, ambient: 60, sand: 24, grit: 24, slide: 21, glass: 19, swirl: 17, swell: 64 };
   const Context = window.AudioContext ?? window.webkitAudioContext;
-  const wanted = new Map(), files = new Map(), voices = new Map(), rates = new Map();
+  const wanted = new Map(), files = new Map(), voices = new Map(), rates = new Map(), pans = new Map();
   let audio = null, master = null, tried = 0, failure = '', silence = null;
 
   // Called inside a touch only: iPhones keep sound silent that begins earlier.
@@ -88,11 +89,19 @@
     }
     return files.get(name);
   };
+  // Older iPhones have no panner; there everything stays in the middle.
+  const side = (node, value) => {
+    if (!audio.createStereoPanner) { node.connect(master); return null; }
+    const p = audio.createStereoPanner();
+    p.pan.value = value;
+    node.connect(p);
+    p.connect(master);
+    return p;
+  };
   const voice = (name, volume, seconds) => {
     const context = audio, gain = context.createGain();
     gain.gain.value = 0;
-    gain.connect(master);
-    const v = { gain, ready: false };
+    const v = { gain, ready: false, panner: side(gain, pans.get(name) ?? 0) };
     voices.set(name, v);
     fade(v, volume, seconds);
     const attempt = (left) => load(name).then((buffer) => {
@@ -127,7 +136,9 @@
     if (v) fade(v, volume, seconds);
     else if (volume) voice(name, volume, Math.max(seconds, 2.5));
   };
-  const audible = () => [...wanted.values()].some((v) => v > 0);
+  // the music consists of single notes and announces itself with `wake`
+  let expected = false;
+  const audible = () => expected || [...wanted.values()].some((v) => v > 0);
 
   const soundTouched = () => {
     if (!Context || document.hidden) return;
@@ -165,7 +176,7 @@
     if (audio.state !== 'running') return `blocked ${audio.state}`;
     if (failure) return `file ${failure}`;
     if (!moving) return 'blocked clock';
-    if ([...wanted].some(([n, v]) => v && n !== 'sand' && !voices.get(n)?.ready)) return 'loading';
+    if ([...wanted].some(([n, v]) => v && !SAND.has(n) && !voices.get(n)?.ready)) return 'loading';
     return 'running';
   };
   const testTone = () => {
@@ -188,7 +199,7 @@
   };
 
   // Single sounds of the games; only while sound is running anyway.
-  const shot = (name, volume, rate, delay) => {
+  const shot = (name, volume, rate, delay, pan = 0) => {
     if (!audio || audio.state !== 'running') return;
     const context = audio, at = context.currentTime + 0.02 + delay;
     load(name).then((buffer) => {
@@ -198,13 +209,19 @@
       s.playbackRate.value = rate;
       g.gain.value = volume;
       s.connect(g);
-      g.connect(master);
+      const p = side(g, pan);
+      s.onended = () => { g.disconnect(); p?.disconnect(); };
       s.start(Math.max(at, context.currentTime));
     }).catch(() => {});
   };
   const rate = (name, r) => {
     rates.set(name, r);
     voices.get(name)?.source?.playbackRate.setTargetAtTime(r, audio.currentTime, 0.4);
+  };
+
+  const pan = (name, value) => {
+    pans.set(name, value);
+    voices.get(name)?.panner?.pan.setTargetAtTime(value, audio.currentTime, 0.5);
   };
 
   let asking = false;
@@ -222,10 +239,12 @@
   window.sandDevice = {
     ios,
     sound,
+    wake(on) { expected = on; },
     soundState,
     testTone,
     shot,
     rate,
+    pan,
     hasMotion: !!Motion && touch && isSecureContext,
     startMotion(f) { onReading = f; listen(); },
     stopMotion() { onReading = null; listening = false; removeEventListener('devicemotion', read); },

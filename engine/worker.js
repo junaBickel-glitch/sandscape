@@ -2,7 +2,7 @@
 // and is answered in order; large buffers change owner instead of being copied.
 importScripts('core.js');
 
-const MAX_BUBBLES = 96, STRIDE = 7, SDF = 256 * 256, STATS = 3 + 6;
+const MAX_BUBBLES = 96, STRIDE = 7, SDF = 256 * 256, STATS = 20;
 const engines = new Map();
 const core = SandCore();
 let C;
@@ -58,6 +58,8 @@ const handlers = {
     const e = engines.get(m.engine);
     withBytes(bytesOf(m.params), (p) => C._sc_set_stream(e, p, m.params.length));
   },
+  touch(m) { C._sc_touch(engines.get(m.engine), m.x, m.y, m.radius); },
+  wind(m) { C._sc_set_wind(engines.get(m.engine), m.wind); },
   step(m) {
     const e = engines.get(m.engine);
     C._sc_step(e, m.ticks, m.gx, m.gy, m.omega, m.shake);

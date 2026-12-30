@@ -50,6 +50,14 @@ const handlers = {
     const e = engines.get(m.engine);
     withBytes(bytesOf(m.params), (p) => C._sc_set_params(e, p, m.params.length));
   },
+  sprinkle(m) {
+    const e = engines.get(m.engine);
+    withBytes(bytesOf(m.dabs), (p) => C._sc_sprinkle(e, p, m.dabs.length / 3, m.material, m.most));
+  },
+  stream(m) {
+    const e = engines.get(m.engine);
+    withBytes(bytesOf(m.params), (p) => C._sc_set_stream(e, p, m.params.length));
+  },
   step(m) {
     const e = engines.get(m.engine);
     C._sc_step(e, m.ticks, m.gx, m.gy, m.omega, m.shake);

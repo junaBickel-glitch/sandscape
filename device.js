@@ -21,9 +21,9 @@
   // Every loop starts and ends with a quarter second of itself, so that it can
   // repeat inside the file: compressed files have small gaps at their ends.
   const LEAD = 0.25;
-  const LENGTH = { music: 160, water: 38, rain: 34, forest: 46, sea: 56, wind: 44, ambient: 60, sand: 24 };
+  const LENGTH = { music: 160, water: 38, rain: 34, forest: 46, sea: 56, wind: 44, ambient: 60, sand: 24, grit: 24, swell: 64 };
   const Context = window.AudioContext ?? window.webkitAudioContext;
-  const wanted = new Map(), files = new Map(), voices = new Map();
+  const wanted = new Map(), files = new Map(), voices = new Map(), rates = new Map();
   let audio = null, master = null, tried = 0, failure = '', silence = null;
 
   // Called inside a touch only: iPhones keep sound silent that begins earlier.
@@ -55,6 +55,7 @@
     first.connect(audio.destination);
     first.start(0);
     for (const [name, v] of wanted) if (v) voice(name, v, 2.5);
+    load('ping').catch(() => {}); // answers to a touch must not wait
   };
 
   // The ringer switch also silences pages without an ordinary media element.
@@ -101,7 +102,9 @@
       s.loop = true;
       s.loopStart = LEAD * 0.6;
       s.loopEnd = s.loopStart + LENGTH[name];
+      s.playbackRate.value = rates.get(name) ?? 1;
       s.connect(gain);
+      v.source = s;
       s.start(0, s.loopStart);
       v.ready = true;
       failure = '';
@@ -184,23 +187,24 @@
     });
   };
 
-  // A soft bell for good news in the games; only while sound is running anyway.
-  const chime = () => {
+  // Single sounds of the games; only while sound is running anyway.
+  const shot = (name, volume, rate, delay) => {
     if (!audio || audio.state !== 'running') return;
-    const t = audio.currentTime + 0.03;
-    [[587.33, 0], [880, 0.16], [1174.66, 0.32]].forEach(([f, at]) => {
-      [[1, 0.075, 2.6], [2.76, 0.018, 0.9]].forEach(([k, loud, long]) => {
-        const o = audio.createOscillator(), g = audio.createGain();
-        o.frequency.value = f * k;
-        g.gain.setValueAtTime(0, t + at);
-        g.gain.linearRampToValueAtTime(loud, t + at + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0004, t + at + long);
-        o.connect(g);
-        g.connect(master);
-        o.start(t + at);
-        o.stop(t + at + long + 0.05);
-      });
-    });
+    const context = audio, at = context.currentTime + 0.02 + delay;
+    load(name).then((buffer) => {
+      if (context !== audio || context.currentTime > at + 1.5) return; // too late to belong to anything
+      const s = context.createBufferSource(), g = context.createGain();
+      s.buffer = buffer;
+      s.playbackRate.value = rate;
+      g.gain.value = volume;
+      s.connect(g);
+      g.connect(master);
+      s.start(Math.max(at, context.currentTime));
+    }).catch(() => {});
+  };
+  const rate = (name, r) => {
+    rates.set(name, r);
+    voices.get(name)?.source?.playbackRate.setTargetAtTime(r, audio.currentTime, 0.4);
   };
 
   let asking = false;
@@ -220,7 +224,8 @@
     sound,
     soundState,
     testTone,
-    chime,
+    shot,
+    rate,
     hasMotion: !!Motion && touch && isSecureContext,
     startMotion(f) { onReading = f; listen(); },
     stopMotion() { onReading = null; listening = false; removeEventListener('devicemotion', read); },

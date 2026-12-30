@@ -29828,7 +29828,7 @@ _.ch=0
 _.CW=1
 _.cy=_.cx=0
 _.db=f
-_.dx=0
+_.dy=_.dx=0
 _.fr=1
 _.fx=!1
 _.fy=!0
@@ -30312,9 +30312,9 @@ else{q.push(p?B.iY:B.mG)
 p=!p}return q},
 aVG(a,b){var s,r,q,p,o=t.n,n=A.b([],o)
 for(s=a.length,r=0;r<a.length;a.length===s||(0,A.r)(a),++r){q=a[r]
-n.push(q===0?0:Math.min(5.6,2.2+0.5*Math.log(q)/0.6931471805599453))}s=B.c.ft(n,0,new A.auh(),t.i)
+n.push(q===0?0:Math.min(7,3.2+0.55*Math.log(q)/0.6931471805599453))}s=B.c.ft(n,0,new A.auh(),t.i)
 o=A.b([],o)
-for(p=n.length,s=18/(s*b),r=0;r<n.length;n.length===p||(0,A.r)(n),++r)o.push(n[r]*b*Math.min(1,s))
+for(p=n.length,s=24/(s*b),r=0;r<n.length;n.length===p||(0,A.r)(n),++r)o.push(n[r]*b*Math.min(1,s))
 return o},
 aVH(a){var s,r,q,p,o=A.b([],t.t)
 for(s=a.length,r=0;r<a.length;a.length===s||(0,A.r)(a),++r){q=a[r]
@@ -102191,79 +102191,82 @@ return s.mt(e,d,c)},
 O_(a,b,c,d){return this.a4d(a,b,c,d,!0)},
 HU(a){var s=Math.cos(a),r=Math.sin(a),q=this.ch,p=this.CW
 return new A.T(q*s+p*r,-q*r+p*s)},
-O4(a){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d=this,c=d.e
-if(c==null||d.xr)return
+O4(a){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c=this,b=c.e
+if(b==null||c.xr)return
 a=B.d.aN(a,0,0.1)
-s=d.cy+=a
-r=d.k3
-q=d.id&&s-r<d.ok&&!d.Q&&!d.y1?0.26:1
-s=d.k1
+s=c.cy+=a
+r=c.k3
+q=c.id&&s-r<c.ok&&!c.Q&&!c.y1?0.26:1
+s=c.k1
 r=-a
 s+=(q-s)*(1-Math.exp(r*(q<s?5:1.3)))
-d.k1=s
-if(Math.abs(s-q)<0.004)d.k1=q
-s=d.x
+c.k1=s
+if(Math.abs(s-q)<0.004)c.k1=q
+s=c.x
 p=s<1
-if(p)d.x=Math.min(1,s+a/0.9)
-s=d.ax
+if(p)c.x=Math.min(1,s+a/0.9)
+s=c.ax
 o=!0
-if(s<1){s=d.ax=Math.min(1,s+a/d.ay)
-r=d.as
-d.y=r+(d.at-r)*(s*s*s*(s*(s*6-15)+10))
-p=o}else{s=d.go
-if(s!=null&&!d.Q){d.z=0
-n=d.y
-if(Math.abs(n-s)>0.0001){d.y=n+(s-n)*(1-Math.exp(r*3.2))
-p=o}}else if(!d.Q&&Math.abs(d.z)>0.01){s=d.y
-n=d.z
-d.y=s+n*a
-d.z=n*Math.exp(r*2.4)
-p=o}}if(a>0){s=d.y
-r=d.q
-n=d.R
-d.R=n+((s-r)/a-n)*Math.min(1,a*20)
-d.q=s}s=d.y2=d.y2+a*d.fr
-r=d.a8
+if(s<1){s=c.ax=Math.min(1,s+a/c.ay)
+r=c.as
+c.y=r+(c.at-r)*(s*s*s*(s*(s*6-15)+10))
+p=o}else{s=c.go
+if(s!=null&&!c.Q){c.z=0
+n=c.y
+if(Math.abs(n-s)>0.0001){c.y=n+(s-n)*(1-Math.exp(r*3.2))
+p=o}}else if(!c.Q&&Math.abs(c.z)>0.01){s=c.y
+n=c.z
+c.y=s+n*a
+c.z=n*Math.exp(r*2.4)
+p=o}}if(a>0){s=c.y
+r=c.q
+n=c.R
+c.R=n+((s-r)/a-n)*Math.min(1,a*20)
+c.q=s}s=c.y2=c.y2+a*c.fr
+r=c.a8
 n=s>0.07?0.005:0
 n=r*0.995+n
-d.a8=n
-d.y2=Math.min(s,0.07)
-if(n>0.6)d.XG()
-if(!c.e&&!d.aO){if(d.aX){d.aX=!1
-d.anv(c)}if(d.p2){d.p2=!1
-c.a62(d.a.a0P())}if(d.R8){d.R8=!1
-s=d.p4
+c.a8=n
+c.y2=Math.min(s,0.09)
+if(n>0.6)c.XG()
+if(!b.e&&!c.aO){if(c.aX){c.aX=!1
+c.anv(b)}if(c.p2){c.p2=!1
+b.a62(c.a.a0P())}if(c.R8){c.R8=!1
+s=c.p4
 if(s==null)s=new Float32Array(0)
-c.PF(s)}if(d.to){d.to=!1
-c.PI(d.ry)}s=d.k1
-r=d.k2
+b.PF(s)}if(c.to){c.to=!1
+b.PI(c.ry)}s=c.k1
+r=c.k2
 if(!(Math.abs(s-r)>0.01))r=s===1&&r!==1
 else r=!0
-if(r){d.k2=s
-c.a61(s)}s=d.rx
+if(r){c.k2=s
+b.a61(s)}s=c.rx
 r=s==null
 if(!r){m=s.a
 l=s.b
 k=s.c
-c.aDa(m,l,k)
-d.rx=null
-d.y1=k>0}s=d.RG
+b.aDa(m,l,k)
+c.rx=null
+c.y1=k>0}s=c.RG
 n=s.length
 for(j=0;j<s.length;s.length===n||(0,A.r)(s),++j){i=s[j]
-c.a6C(i.a,i.b,i.c)}B.c.a0(s)
-h=d.db.a<0.002&&!d.gyy()&&!d.y1&&r&&d.ry===0&&d.cx<0.01
-g=B.d.dv(d.y2*60)
-if(n===0)s=g>=(h?3:1)
-else s=!0
-if(s){f=Math.min(g,3)
-d.y2=d.y2-f/60
-e=d.HU(d.y)
-s=d.R
-r=d.cx
+b.a6C(i.a,i.b,i.c)}B.c.a0(s)
+h=c.db.a<0.002&&!c.gyy()&&!c.y1&&r&&c.ry===0&&c.cx<0.01
+g=B.d.dv(c.y2*60)
+if(h){s=c.dx
+f=s>0&&c.dy<s*0.02}else f=!1
+if(n===0){if(f)s=5
+else s=h?3:1
+s=g>=s}else s=!0
+if(s){e=Math.min(g,3)
+c.y2=f?0:c.y2-e/60
+d=c.HU(c.y)
+s=c.R
+r=c.cx
 r=r>0.02?r:0
-c.a6L(f,e.a,e.b,s,r)
-d.aX=!0
-d.cx=d.cx*Math.pow(0.93,f)}}if(p)d.ai()},
+b.a6L(e,d.a,d.b,s,r)
+c.aX=!0
+c.cx=c.cx*Math.pow(0.93,e)}}if(p)c.ai()},
 anv(a){var s,r,q=this,p=a.PX(),o=p.e
 q.x1=o
 s=q.dx
@@ -102272,6 +102275,7 @@ if(q.id&&r>0.034&&r>q.k4*1.25&&!q.gyy()&&!q.y1&&q.cy-q.k3>17){q.k3=q.cy
 q.ok=3.4}o=q.k4
 q.k4=o+(r-o)*0.05
 q.db.sn(p.c)
+q.dy=p.b
 q.dx=p.a
 q.aO=!0
 A.Vb(a).bV(new A.arR(q,a),t.P)},
@@ -102968,7 +102972,7 @@ o=s.h(0,q)
 o.toString
 n=o>=10?1:0
 m.push(p.a0_(Math.min(1,p.f+0.09*Math.log(Math.pow(2,n+B.h.bO(o,25)))/0.6931471805599453)))}return m},
-gzu(){return 0.03+0.05*(1-Math.exp(-B.c.ft(this.gvT(),0,new A.amm(),t.S)/160))+0.17*this.ax.ga4K()},
+gzu(){return 0.05+0.07*(1-Math.exp(-B.c.ft(this.gvT(),0,new A.amm(),t.S)/160))+0.18*this.ax.ga4K()},
 th(){var s,r,q,p=this
 if(p.p2!=null)return
 p.to=p.gzu()
@@ -108231,7 +108235,7 @@ A.aGH.prototype={
 $0(){return this.a.r=this.b},
 $S:0}
 A.aGV.prototype={
-$0(){return A.bf4("SANDSCAPE","1.4.0",this.a)},
+$0(){return A.bf4("SANDSCAPE","1.4.1",this.a)},
 $S:0}
 A.y7.prototype={
 asK(){return this.ai()}}

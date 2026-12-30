@@ -184,6 +184,25 @@
     });
   };
 
+  // A soft bell for good news in the games; only while sound is running anyway.
+  const chime = () => {
+    if (!audio || audio.state !== 'running') return;
+    const t = audio.currentTime + 0.03;
+    [[587.33, 0], [880, 0.16], [1174.66, 0.32]].forEach(([f, at]) => {
+      [[1, 0.075, 2.6], [2.76, 0.018, 0.9]].forEach(([k, loud, long]) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.frequency.value = f * k;
+        g.gain.setValueAtTime(0, t + at);
+        g.gain.linearRampToValueAtTime(loud, t + at + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0004, t + at + long);
+        o.connect(g);
+        g.connect(master);
+        o.start(t + at);
+        o.stop(t + at + long + 0.05);
+      });
+    });
+  };
+
   let asking = false;
   const touched = () => {
     soundTouched();
@@ -201,6 +220,7 @@
     sound,
     soundState,
     testTone,
+    chime,
     hasMotion: !!Motion && touch && isSecureContext,
     startMotion(f) { onReading = f; listen(); },
     stopMotion() { onReading = null; listening = false; removeEventListener('devicemotion', read); },

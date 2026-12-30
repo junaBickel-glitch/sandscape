@@ -53,5 +53,36 @@ _flutter.buildConfig = {"engineRevision":"9cd60c2018612c4602571f959abc20236181c9
   });
   // everything comes from this site, nothing from other servers
   _flutter.loader.load({ config: { canvasKitBaseUrl: 'canvaskit/', canvasKitVariant: 'full', renderer: 'canvaskit' } }).catch(fail);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  // Updates come by themselves: looked for at every start, whenever somebody
+  // comes back and twice an hour. A new version takes over at once if nobody has
+  // touched the glass yet, otherwise the next time the app was left for a while.
+  // What is played is stored on leaving, so nothing gets lost.
+  const sw = navigator.serviceWorker;
+  if (sw) {
+    const begun = Date.now(), updating = !!sw.controller;
+    let ready = false, touched = false, left = 0, asked = begun, home = null;
+    addEventListener('pointerdown', () => { touched = true; }, { capture: true, passive: true });
+    const look = () => {
+      if (Date.now() - asked < 60e3) return;
+      asked = Date.now();
+      home?.update().catch(() => {});
+    };
+    sw.addEventListener('controllerchange', () => {
+      if (!updating || ready) return; // the very first visit
+      ready = true;
+      if (!touched && Date.now() - begun < 60e3) location.reload();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        left = Date.now();
+      } else if (ready && Date.now() - left > 120e3) {
+        location.reload();
+      } else {
+        look();
+      }
+    });
+    setInterval(() => { if (!document.hidden) look(); }, 30 * 60e3);
+    sw.register('sw.js', { updateViaCache: 'none' }).then((r) => { home = r; }).catch(() => {});
+  }
 }

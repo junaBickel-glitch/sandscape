@@ -27,13 +27,23 @@
   const wanted = new Map(), files = new Map(), voices = new Map(), rates = new Map(), pans = new Map();
   let audio = null, master = null, tried = 0, failure = '', silence = null;
 
+  // Reaching for the loudspeaker can take a tenth of a second and more. Where
+  // sound made early may start later, that happens while nobody touches.
+  let spare = null;
+  if (Context && !ios) {
+    addEventListener('load', () => setTimeout(() => {
+      try { if (!audio) spare = new Context(); } catch { /* then with the first touch */ }
+    }, 1200));
+  }
+
   // Called inside a touch only: iPhones keep sound silent that begins earlier.
   const open = () => {
     try {
       // 'playback' keeps the music audible when the ringer is switched off
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
     } catch { /* not allowed inside this page */ }
-    audio = new Context();
+    audio = spare ?? new Context();
+    spare = null;
     // Small speakers swallow the low tones the music lives on: lift the middle,
     // raise everything and let a limiter catch the peaks.
     master = audio.createGain();
